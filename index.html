@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Apri in WhatsApp</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 18px/1.45 -apple-system, system-ui, sans-serif; max-width: 32rem; margin: 0 auto; padding: 2rem 1.25rem; }
+  #testo { white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid #1f8f4e; padding-left: 1rem; margin: 1.5rem 0; }
+  a { display: block; text-align: center; padding: 1rem; border-radius: 12px; background: #146c39; color: #fff; font-weight: 600; text-decoration: none; }
+  small { opacity: .75; }
+</style>
+</head>
+<body>
+<p id="stato">Nessun messaggio nel link.</p>
+<p id="testo" hidden></p>
+<a id="apri" hidden>Apri in WhatsApp</a>
+<p><small id="nota" hidden>Il testo resta su questo dispositivo. L'invio lo fai tu in WhatsApp.</small></p>
+<script>
+// Formato: #p=NUMERO&t=TESTO codificato. Il browser non invia al sito ciò che sta dopo #.
+function leggi(hash) {
+  const m = /^#p=(\d{8,15})&t=(.+)$/s.exec(hash);
+  if (!m) return null;
+  try { return { numero: m[1], testo: decodeURIComponent(m[2]) }; } catch { return null; }
+}
+function collegamento(r) { return "whatsapp://send?phone=" + r.numero + "&text=" + encodeURIComponent(r.testo); }
+function mostra() {
+  const r = leggi(location.hash), el = id => document.getElementById(id);
+  for (const id of ["testo", "apri", "nota"]) el(id).hidden = !r;
+  if (!r) { el("stato").textContent = location.hash ? "Link non valido: chiedine un altro a Claude." : "Nessun messaggio nel link."; return; }
+  el("stato").textContent = r.testo.includes("\uFFFD") ? "Attenzione: qualche carattere è rovinato. Al numero +" + r.numero + ":" : "Al numero +" + r.numero + ":";
+  el("testo").textContent = r.testo;
+  el("apri").href = collegamento(r);
+}
+if (typeof document !== "undefined") { mostra(); addEventListener("hashchange", mostra); }
+</script>
+</body>
+</html>

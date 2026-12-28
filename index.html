@@ -35,6 +35,10 @@ function mostra() {
   el("stato").textContent = r.testo.includes("\uFFFD") ? "Attenzione: qualche carattere è rovinato. Al numero +" + r.numero + ":" : "Al numero +" + r.numero + ":";
   el("testo").textContent = r.testo;
   el("apri").href = collegamento(r);
+  // Apre WhatsApp da sola, una volta per link: tornando indietro o ricaricando resta il pulsante.
+  if (r.testo.includes("\uFFFD") || (history.state && history.state.aperto)) return;
+  history.replaceState({ aperto: true }, "");
+  location.href = collegamento(r);
 }
 if (typeof document !== "undefined") { mostra(); addEventListener("hashchange", mostra); }
 </script>

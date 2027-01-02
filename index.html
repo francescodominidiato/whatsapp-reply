@@ -22,6 +22,7 @@
 <p><small id="nota" hidden>Il testo resta su questo dispositivo. L'invio lo fai tu in WhatsApp.</small></p>
 <script>
 // Formato: #p=NUMERO&t=TESTO codificato. Il browser non invia al sito ciò che sta dopo #.
+let partito = false;          // true quando WhatsApp è stato aperto da qui
 function leggi(hash) {
   const m = /^#p=(\d{8,15})&t=(.+)$/s.exec(hash);
   if (!m) return null;
@@ -38,9 +39,23 @@ function mostra() {
   // Apre WhatsApp da sola, una volta per link: tornando indietro o ricaricando resta il pulsante.
   if (r.testo.includes("\uFFFD") || (history.state && history.state.aperto)) return;
   history.replaceState({ aperto: true }, "");
+  partito = true;
   location.href = collegamento(r);
 }
-if (typeof document !== "undefined") { mostra(); addEventListener("hashchange", mostra); }
+// Passati a WhatsApp, la finestra si chiude. Chrome e Safari lo permettono se contiene solo questa pagina; se rifiutano, lo si dice al ritorno.
+function chiudi() {
+  if (!partito) return;
+  window.close();
+  if (document.visibilityState === "visible") document.getElementById("stato").textContent = "Fatto. Puoi chiudere questa finestra.";
+}
+mostra();
+addEventListener("hashchange", mostra);
+document.getElementById("apri").addEventListener("click", () => { partito = true; });
+document.addEventListener("visibilitychange", chiudi);
+// Sul Mac WhatsApp può non coprire la finestra: si chiude tornando qui. L'attesa serve alla richiesta "Aprire WhatsApp?" del browser.
+let uscito = false;
+addEventListener("blur", () => { uscito = partito; });
+addEventListener("focus", () => { if (uscito) setTimeout(chiudi, 1500); });
 </script>
 </body>
 </html>
